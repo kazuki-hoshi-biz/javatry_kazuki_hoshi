@@ -55,21 +55,28 @@ public class Ticket {
     // (区分値とは？MEMBER_STATUS_CODEの例)
     // 今回のチケット種別も、(複数の)チケットを区分けする区分値を言える。
     //
-    // TODO hoshi ticketTypeをString型ではなく、区分値の表現に合う型にしてみましょう。 by jflute (2026/11/10)
+    // DONE TODO hoshi ticketTypeをString型ではなく、区分値の表現に合う型にしてみましょう。 by jflute (2026/11/10)
     // つまり、デタラメな値を指定されたときにコンパイルエラーで検知できる状態に。
 
-    // TODO hoshi days と remainingDays が並んでて、daysとは？になっちゃう by jflute (2026/11/10)
+    // DONE TODO hoshi days と remainingDays が並んでて、daysとは？になっちゃう by jflute (2026/11/10)
+    // TODO jflute daysを意味の通るremainingDaysにしました、変えるの大変だった、javaコーディングテクニックとか知りたいです
     // 変数名の工夫をお願いします。
-    private final int days;
-    // private boolean isInNow;
+
+    static public enum TicketType {
+        FULL_DAY_PASS_TYPE,
+        NIGHT_PASS_TYPE
+    };
+    // TODO jflute enumはどこに書くのがいいんでしょう、TicketBoothでの識別子定義と役割重複を感じます、二重定義感？
+    // TODO jflute 将来どこからでも使う可能性のある型定義な気がする、実際TiketBoothの引数に渡している
+    private final int initialDays;
+    public final TicketType ticketType;
     private int remainingDays;
-    public final String ticketType;
     private final int price;
 
-    public Ticket(int days, String ticketType, int price) {
-        this.days = days;
+    public Ticket(int initialDays, TicketType ticketType, int price) {
+        this.initialDays = initialDays;
         // this.isInNow = false;
-        this.remainingDays = days;
+        this.remainingDays = initialDays;
         this.ticketType = ticketType;
         this.price = price;
     }
@@ -103,7 +110,9 @@ public class Ticket {
     // TODO hoshi 修行++: 引数のtimeは、現在日時由来の値なので... by jflute (2026/11/10)
     // 利用する側が本来意識しなくても解決(導出)できるもの。
     // なので、doInPark()の中でtimeを導き出して引数はない方が自然かなと。
-    //
+    // TODO jflute 時間を取得するメソッドを用意したいと考えました、が、下に続く、、
+    // TODO jflute enumはコンストラクタを定義できると、TicketTypeの実装を調べている時に知りました、うまく使えばTimeSlot(DAYTIME, NIGHTTIME, ClOSEDTIME)の定義ができそう？
+
     public void doInPark(String time) {
         // DONE hoshi if (remainingDays >= 1) から isInNow = true; までのくだりが... by jflute (2026/10/16)
         // done jflute そのままメソッドにしたらメソッド内でデクリメントしてもdoInParkで扱うインスタンス変数はいじれないことがわかりました、戻り値にデクリメントした値を指定してやりましたが定石みたいなものはありますか？？
@@ -115,7 +124,7 @@ public class Ticket {
         // ちょっと伝わりづらいし、PASS_TYPEが増えたりしたらちょっと怖い。
         // NIGHTパスで、かつ、現在時間がnightじゃなかったら、OUTっていう実装で、
         // それ以外は普通に大丈夫(decrement)、って実装にするほうが直感的かなと。
-        if (ticketType.equals(FULL_DAY_PASS_TYPE)) {
+        if (ticketType == TicketType.FULL_DAY_PASS_TYPE) {
             decrementRemainingDays();
         } else {
             if (time.equals("night")) {
@@ -139,8 +148,8 @@ public class Ticket {
     // DONE hoshi シンプルなgetterは、わりとクラスの一番下に定義することが多いので移動を by jflute (2026/10/16)
     // というのは、あまり業務理解で重要なコードじゃない (動作的には大切だけど)
     // (それよりも、doInPark()とか業務的なメソッドが大事なので、それらは上に)
-    public int getDays() {
-        return days;
+    public int getInitialDays() {
+        return initialDays;
     }
 
     public int getDisplayPrice() {

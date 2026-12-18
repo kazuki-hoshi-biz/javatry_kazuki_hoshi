@@ -90,8 +90,8 @@ public class TicketBooth {
         //            salesProceeds = ONE_DAY_PRICE;
         //        }
         // done hoshi 文法的に不要な戻り値は受け取らなくてもいいのでchangeは削除でOK by jflute (2026/10/29)
-        doBuyPassport(handedMoney, ONE_DAY_PRICE, 1, FULL_DAY_PASS_TYPE);
-        Ticket ticket = new Ticket(1, FULL_DAY_PASS_TYPE, ONE_DAY_PRICE);
+        doBuyPassport(handedMoney, ONE_DAY_PRICE, 1, TicketType.FULL_DAY_PASS_TYPE);
+        Ticket ticket = new Ticket(1, TicketType.FULL_DAY_PASS_TYPE, ONE_DAY_PRICE);
         return ticket;
     }
 
@@ -142,6 +142,7 @@ public class TicketBooth {
     // done hoshi TicketBuyResult まで戻り値で戻してみましょう by jflute (2026/10/29)
     // そして、中の処理をネストのprivateメソッドで部品かしてみましょう。
     // (doBuyはファサードメソッドにする)
+    // TODO jflute クリーンアーキテクチャを呼んでいたらファサード出てきて、依存関係の逆転みたいな話が出てきました、ファサードってどんなものでしょうか、
     //
     // #1on1: いいね、チケットの種別で具体値をe.g.で表現されているので直感的に理解しやすい (2026/11/10)
     // $久しぶりに見ると、typeがなんのことやら、ticketTypeにしても具体的に何が入るんだっけ？

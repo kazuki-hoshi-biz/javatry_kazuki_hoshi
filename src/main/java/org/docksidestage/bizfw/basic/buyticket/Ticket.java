@@ -15,9 +15,6 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
-// done hoshi もうほしさんのTicketを正にして、既存Ticketは削除もしくは上書きしちゃっていいかなと by jflute (2026/10/01)
-import static org.docksidestage.bizfw.basic.buyticket.TicketBooth.FULL_DAY_PASS_TYPE;
-
 // #1on1: $publicにするかprivateにするか迷った。呼ばれてるからpublicにしたけど (2026/10/01)
 // ボトムアップで作ったクラスなので、「呼ばれてるからpublicにした」は正しいのでGood。
 // done hoshi Ticket.javaに上書きでいいんじゃないかと by jflute (2026/10/01)
@@ -34,7 +31,7 @@ public class Ticket {
     // e.g. remainingDays, enterableDays
     // DONE hoshi isIn, 本来はこれでもいいだろうけど、isが汎用利用されすぎてて、現在感がちょい薄い by jflute (2026/10/16)
     // なので、もうちょい明確に、e.g. isInNow, isInCurrently とか「今の状態」を明示すると良いかも。
-    // TODO jflute 久しぶりに見るとチケットタイプに何が入るか忘れてしまいます、型指定用のファイルみたいなのってこういうときに役立つのかなと思ったのですがどういうときに使うのでしょうか
+    // done jflute 久しぶりに見るとチケットタイプに何が入るか忘れてしまいます、型指定用のファイルみたいなのってこういうときに役立つのかなと思ったのですがどういうときに使うのでしょうか
     // TicketBuyResultを直すときにTicketインスタンスを作る必要があり、コンストラクタなんだっけ？で確認しに来たときに思いました
     //
     // #1on1: JavaDocはJavaDocで役に立つとして、一方で確かにキリがないので、型指定用のファイルのアイディアはGood (2026/11/10)
@@ -55,19 +52,38 @@ public class Ticket {
     // (区分値とは？MEMBER_STATUS_CODEの例)
     // 今回のチケット種別も、(複数の)チケットを区分けする区分値を言える。
     //
-    // DONE TODO hoshi ticketTypeをString型ではなく、区分値の表現に合う型にしてみましょう。 by jflute (2026/11/10)
+    // DONE hoshi ticketTypeをString型ではなく、区分値の表現に合う型にしてみましょう。 by jflute (2026/11/10)
     // つまり、デタラメな値を指定されたときにコンパイルエラーで検知できる状態に。
 
-    // DONE TODO hoshi days と remainingDays が並んでて、daysとは？になっちゃう by jflute (2026/11/10)
-    // TODO jflute daysを意味の通るremainingDaysにしました、変えるの大変だった、javaコーディングテクニックとか知りたいです
+    // DONE hoshi days と remainingDays が並んでて、daysとは？になっちゃう by jflute (2026/11/10)
     // 変数名の工夫をお願いします。
+    // done jflute daysを意味の通るinitialDaysにしました、変えるの大変だった、javaコーディングテクニックとか知りたいです
+    // #1on1: IDEでrenameのコマンドが用意されているので、ぜひそれを使ってみてください (2026/12/18)
+    // IntelliJだと、shift+shiftで rena... (rename) で検索すると「名前の変更」が出てくる。
+    // なので、変数名やメソッド名の変更作業自体は簡単にできる。
+    // publicだったら互換性とかを気にしないとだけど、privateなものだったら気軽に直せる。
 
     static public enum TicketType {
-        FULL_DAY_PASS_TYPE,
-        NIGHT_PASS_TYPE
+        FULL_DAY_PASS_TYPE, NIGHT_PASS_TYPE
     };
-    // TODO jflute enumはどこに書くのがいいんでしょう、TicketBoothでの識別子定義と役割重複を感じます、二重定義感？
-    // TODO jflute 将来どこからでも使う可能性のある型定義な気がする、実際TiketBoothの引数に渡している
+
+    // done jflute enumはどこに書くのがいいんでしょう、TicketBoothでの識別子定義と役割重複を感じます、二重定義感？
+    // done jflute 将来どこからでも使う可能性のある型定義な気がする、実際TiketBoothの引数に渡している
+    // #1on1: TicketType自体はわりと汎用的な役割のオブジェクトになると思うので... (2026/12/18)
+    // 一般的には独立したファイルに書く、というのが多い。
+    // コードの量の大小と、業務的な存在感の大小は別の話になるので、
+    // 数行のクラスであっても、業務的な存在感の大きいものは独立ファイルにしてOK。
+    // というか、現場だとデフォルト独立ファイルで、よほど1クラス内で閉じるとか...
+    // 存在感が小さく一時的に使われるだけ活躍スコープの狭いものとかで、
+    // インナークラスで表現することはあるかもだけど...
+    // それでもインナークラスは避けてる現場の方が多い印象。
+    // (やはり見えづらくなっちゃうし、Ticket.TicketTypeって書き方になるのを避けたいというのもある)
+    //
+    // #1on1: 一方で、TicketBooth側のStringの定義、そのとおり役割重複です。 (2026/12/18)
+    // なので、片方は不要。Stringの定義がなくて良いです。enumに置き換えましょう。
+    //
+    // TODO hoshi なので、TicketType enum を独立ファイルで定義してみましょう by jflute (2026/12/18)
+    // TODO hoshi なのでなので、TicketBooth側のStringの定義をenumのTicketTypeに置き換えましょう by jflute (2026/12/18)
     private final int initialDays;
     public final TicketType ticketType;
     private int remainingDays;
@@ -75,7 +91,8 @@ public class Ticket {
 
     public Ticket(int initialDays, TicketType ticketType, int price) {
         this.initialDays = initialDays;
-        // this.isInNow = false;
+        // javatry思い出
+        //this.isInNow = false;
         this.remainingDays = initialDays;
         this.ticketType = ticketType;
         this.price = price;
@@ -96,7 +113,18 @@ public class Ticket {
             return true;
         } else if (remainingDays > 0) {
             return false;
-        } else {
+        } else { // マイナスの場合
+            // #1on1: 念のための例外を入れておくことは悪くないが... (2026/12/18)
+            // $returnが足りてなくてコンパイルエラーになって入れたというところ。
+            // 確かに、本当に想定外のバグがあったときのデバッグのしやすさのために例外にすることはあるが...
+            // このbooleanの判定のレベルのメソッドであれば、単純にfalseを戻すだけでも悪くはない。
+            // なので、ここは return false; というのも全然アリ。(想定外を気にしていたらキリがないので)
+            // (隕石が降ってくることを常に意識できるか？)
+            // (現場のコードで通じるところがあったのでそこも深堀り)
+            //
+            // 一方で、boolean戻しで統一するなら、trueになる箇所が一箇所だけなので、
+            // e.g. return remainingDays == 0;
+            // ↑これでOKということになる。
             throw new RuntimeException("使用回数で不備があります");
         }
     }
@@ -110,8 +138,14 @@ public class Ticket {
     // TODO hoshi 修行++: 引数のtimeは、現在日時由来の値なので... by jflute (2026/11/10)
     // 利用する側が本来意識しなくても解決(導出)できるもの。
     // なので、doInPark()の中でtimeを導き出して引数はない方が自然かなと。
-    // TODO jflute 時間を取得するメソッドを用意したいと考えました、が、下に続く、、
-    // TODO jflute enumはコンストラクタを定義できると、TicketTypeの実装を調べている時に知りました、うまく使えばTimeSlot(DAYTIME, NIGHTTIME, ClOSEDTIME)の定義ができそう？
+    // done jflute 時間を取得するメソッドを用意したいと考えました、が、下に続く、、
+    // done jflute enumはコンストラクタを定義できると、TicketTypeの実装を調べている時に知りました、うまく使えばTimeSlot(DAYTIME, NIGHTTIME, ClOSEDTIME)の定義ができそう？
+    // #1on1: そのとおり、よく調べた。なのでやってみると良い (2026/12/18)
+    // TODO hoshi ぜひ、enumをフル活用してみてください (enumはもっと便利) by jflute (2026/12/18)
+    // $enumとクラスの違いは？クラスっぽいじゃん
+    // TODO jflute 次回1on1にて、enumとクラスの違いというか、enumとは？ (2026/12/18)
+
+    // #1on1: 現場用語のはなしもした。Ajaxは一般用語 (2026/12/18)
 
     public void doInPark(String time) {
         // DONE hoshi if (remainingDays >= 1) から isInNow = true; までのくだりが... by jflute (2026/10/16)

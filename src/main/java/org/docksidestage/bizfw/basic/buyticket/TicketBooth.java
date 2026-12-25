@@ -17,8 +17,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 
 /**
  * チケット売り場の機能を持つ
- * 好きなチケットの購入
- * 会計
+ * 好きなチケットの購入と会計
  * 在庫管理
  * @author jflute
  */
@@ -28,10 +27,6 @@ public class TicketBooth {
     //                                                                          Definition
     //                                                                          ==========
     private static final int MAX_QUANTITY = 10;
-    public static final int ONE_DAY_PRICE = 7400; // when 2019/06/15
-    public static final int TWO_DAY_PRICE = 13200;
-    public static final int FOUR_DAY_PRICE = 22400;
-    public static final int NIGHT_ONLY_TWO_DAY_PRICE = 7400;
 
     // #1on1: $TicketがticketTypeでこっちはnameで、統一感が、役割なのか？中身なのか？ (2026/10/29)
     // まさしく、役割(種別識別子)を名前にするのか？中身(種別名)を名前にするか？
@@ -72,56 +67,65 @@ public class TicketBooth {
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
-    public Ticket buyOneDayPassport(Integer handedMoney) {
-        ////        if (quantity <= 0) {
-        ////            throw new TicketSoldOutException("Sold out");
-        ////        }
-        ////        --quantity;
-        //        if (handedMoney < ONE_DAY_PRICE) {
-        //            throw new TicketShortMoneyException("Short money: " + handedMoney);
-        //        }
-        //        if (quantity <= 0) {
-        //            throw new TicketSoldOutException("Sold out");
-        //        }
-        //        --quantity;
-        //        if (salesProceeds != null) { // second or more purchase
-        ////            salesProceeds = salesProceeds + handedMoney;
-        //            salesProceeds += ONE_DAY_PRICE;
-        //        } else { // first purchase
-        ////            salesProceeds = handedMoney;
-        //            salesProceeds = ONE_DAY_PRICE;
-        //        }
-        // done hoshi 文法的に不要な戻り値は受け取らなくてもいいのでchangeは削除でOK by jflute (2026/10/29)
-        doBuyPassport(handedMoney, ONE_DAY_PRICE, 1, TicketType.FULL_DAY_PASS_TYPE);
-        Ticket ticket = new Ticket(1, TicketType.FULL_DAY_PASS_TYPE, ONE_DAY_PRICE);
-        return ticket;
-    }
+//    public Ticket buyOneDayPassport(Integer handedMoney) {
+//        ////        if (quantity <= 0) {
+//        ////            throw new TicketSoldOutException("Sold out");
+//        ////        }
+//        ////        --quantity;
+//        //        if (handedMoney < ONE_DAY_PRICE) {
+//        //            throw new TicketShortMoneyException("Short money: " + handedMoney);
+//        //        }
+//        //        if (quantity <= 0) {
+//        //            throw new TicketSoldOutException("Sold out");
+//        //        }
+//        //        --quantity;
+//        //        if (salesProceeds != null) { // second or more purchase
+//        ////            salesProceeds = salesProceeds + handedMoney;
+//        //            salesProceeds += ONE_DAY_PRICE;
+//        //        } else { // first purchase
+//        ////            salesProceeds = handedMoney;
+//        //            salesProceeds = ONE_DAY_PRICE;
+//        //        }
+//        // done hoshi 文法的に不要な戻り値は受け取らなくてもいいのでchangeは削除でOK by jflute (2026/10/29)
+//        doBuyPassport(handedMoney, ONE_DAY_PRICE, 1, TicketType.FULL_DAY_PASS_TYPE);
+//        Ticket ticket = new Ticket(1, TicketType.FULL_DAY_PASS_TYPE, ONE_DAY_PRICE);
+//        return ticket;
+//    }
+    // TODO jflute 購入処理を一つにまとめるためにbuyPassportメソッドを用意しようと思いましたが、diBuyPassportをもっとうまく使えばいらないかも
+    // TODO jflute そもそもTicketBoothクラスは好きなチケットの購入と会計、在庫管理が主なメソッドであるべきな気がする
 
-    public TicketBuyResult buyTwoDayPassport(int handedMoney) {
-        // done hoshi そろそろseaじゃなくてもOKです。業務的な名前を付けましょう by jflute (2026/10/16)
-        // 考えメモ：お釣りが帰ってくるのでchangeにしました
-        // done jflute お釣りが帰ってくることはメソッドの実装（戻り値）を見に行かないといけなかったのですが面倒な気がしました、確認はもっと楽にできるものですか？？
-        // #1on1: 一つは、JavaDocを書いておけば、IDE上でメソッド補完時に閲覧できる。 (2026/10/29)
-        // privateメソッドにJavaDoc書くか？はpublicに比べれば書かないことの方が多い。
-        // 同じクラスで目の前にコードがあるし、呼ぶ人と呼ばれる人が同じ可能性も高いし。
-        // 一方で、このdoBuyはクラスの重要人物、重要ロジックなので書いておいても良いかなと。
-        //
-        // 一方で一方で、TicketBuyResultが戻って来てたらたぶん気にせず呼べる。
-        // 戻り値の型に業務的な意味合いが含まれているから。(intは業務色がない)
-        // 例えば、Changeというクラスを作って表現するという方法もある。
-        TicketBuyResult result = doBuyPassport(handedMoney, TWO_DAY_PRICE, 2, TicketType.NIGHT_PASS_TYPE);
-        return result;
-    }
+//    public Ticket buyPassport(Integer handedMoney, TicketType ticketType){
+//        TicketBuyResult ticketBuyResult = doBuyPassport(handedMoney, ticketType);
+//        Ticket ticket = new Ticket(ticketType);
+        // TODO jflute Ticketをnewするのか、TicketBuyResultをnewするのか迷いました、チケットの購入処理が今後変わる可能性を考えるとここでチケットを渡せなくなるかも、とか思い、TicketBuyResultを返すことにしました
+        // 考えメモ：じゃあ、doByPassportでいいのではないか
+//    }
 
-    public TicketBuyResult buyFourDayPassport(int handedMoney) {
-        TicketBuyResult result = doBuyPassport(handedMoney, FOUR_DAY_PRICE, 4, TicketType.FULL_DAY_PASS_TYPE);
-        return result;
-    }
+//    public TicketBuyResult buyTwoDayPassport(int handedMoney) {
+//        // done hoshi そろそろseaじゃなくてもOKです。業務的な名前を付けましょう by jflute (2026/10/16)
+//        // 考えメモ：お釣りが帰ってくるのでchangeにしました
+//        // done jflute お釣りが帰ってくることはメソッドの実装（戻り値）を見に行かないといけなかったのですが面倒な気がしました、確認はもっと楽にできるものですか？？
+//        // #1on1: 一つは、JavaDocを書いておけば、IDE上でメソッド補完時に閲覧できる。 (2026/10/29)
+//        // privateメソッドにJavaDoc書くか？はpublicに比べれば書かないことの方が多い。
+//        // 同じクラスで目の前にコードがあるし、呼ぶ人と呼ばれる人が同じ可能性も高いし。
+//        // 一方で、このdoBuyはクラスの重要人物、重要ロジックなので書いておいても良いかなと。
+//        //
+//        // 一方で一方で、TicketBuyResultが戻って来てたらたぶん気にせず呼べる。
+//        // 戻り値の型に業務的な意味合いが含まれているから。(intは業務色がない)
+//        // 例えば、Changeというクラスを作って表現するという方法もある。
+//        TicketBuyResult result = doBuyPassport(handedMoney, TWO_DAY_PRICE, 2, TicketType.NIGHT_PASS_TYPE);
+//        return result;
+//    }
 
-    public TicketBuyResult buyNightOnlyTwoDayPassport(int handedMoney) {
-        TicketBuyResult result = doBuyPassport(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE, 2, TicketType.NIGHT_PASS_TYPE);
-        return result;
-    }
+//    public TicketBuyResult buyFourDayPassport(int handedMoney) {
+//        TicketBuyResult result = doBuyPassport(handedMoney, FOUR_DAY_PRICE, 4, TicketType.FULL_DAY_PASS_TYPE);
+//        return result;
+//    }
+//
+//    public TicketBuyResult buyNightOnlyTwoDayPassport(int handedMoney) {
+//        TicketBuyResult result = doBuyPassport(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE, 2, TicketType.NIGHT_PASS_TYPE);
+//        return result;
+//    }
 
     // #1on1: doBuyPassport()という名前Good, ぼくもよく使います (2026/10/01)
     // $命名のやり方とかを調べて...
@@ -161,19 +165,19 @@ public class TicketBooth {
      * パスポート購入の共通処理(ファサード)。
      * 購入可能かチェックし、在庫を一つ減らして、売上にチケット料金を加算する。
      * @param handedMoney パークゲストから手渡しされたお金(金額) (NotMinus)
-     * @param price 購入するチケットの料金 (NotMinus)
-     * @param days チケットで入園できる日数 (NotMinus)
-     * @param ticketType チケットの種別 e.g. FULL_DAY_PASS_TYPE, NIGHT_PASS_TYPE (NotNull)
+     * @param ticketType チケットの種別 e.g. ONEDAY_FULL_PASS_TYPE, TWODAY_NIGHT_PASS_TYPE (NotNull)
      * @return お釣りと購入したチケットを持った購入結果 (NotNull)
      * @throws TicketShortMoneyException 手渡しされたお金が料金に足りなかったら
      * @throws TicketSoldOutException ブース内のチケットが売り切れだったら
      */
-    private TicketBuyResult doBuyPassport(int handedMoney, int price, int days, TicketType ticketType) {
-        validatePurchasable(handedMoney, price);
+    private TicketBuyResult doBuyPassport(int handedMoney, TicketType ticketType) {
+        validatePurchasable(handedMoney, ticketType.getPrice());
         reduceQuantity();
-        calculateSalesProceeds(price);
-        int change = calculateChange(handedMoney, price);
-        return createBuyResult(change, price, days, ticketType);
+        calculateSalesProceeds(ticketType.getPrice());
+        int change = calculateChange(handedMoney, ticketType.getPrice());
+        // TODO jflute TicketBuyResultは購入ができた場合の購入結果だけをまとめるものとしているが適切でしょうか、お釣りの計算を含めるべきか、あるいは購入失敗の結果も含めるべきか
+        Ticket ticket = new Ticket(ticketType);
+        return createTicketBuyResult(change, ticket);
     }
 
     private void validatePurchasable(int handedMoney, int price) {
@@ -184,6 +188,7 @@ public class TicketBooth {
             throw new TicketSoldOutException("Sold out");
         }
     }
+    // TODO jflute 責務の分離？みたいな感じで他の情報を持たない方がいいと聞いたので、enumを引数にしていません、リファクタとかはしやすそうと思いましたが、他にどんな意味があるのでしょうか
 
     private void reduceQuantity() {
         --quantity;
@@ -201,8 +206,9 @@ public class TicketBooth {
         return handedMoney - price;
     }
 
-    private TicketBuyResult createBuyResult(int change, int price, int day, TicketType ticketTypeype) {
-        Ticket ticket = new Ticket(day, ticketTypeype, price);
+    private TicketBuyResult createTicketBuyResult(int change, Ticket ticket) {
+//        Ticket ticket = new Ticket(ticketType);
+        // TODO jflute ここでnewするのは違う気がしました、小さいメソッドなのに主役級のインスタンスができることに違和感
         TicketBuyResult ticketBuyResult = new TicketBuyResult(change, ticket);
         return ticketBuyResult;
     }

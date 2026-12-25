@@ -15,6 +15,8 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.time.LocalTime;
+
 // #1on1: $publicにするかprivateにするか迷った。呼ばれてるからpublicにしたけど (2026/10/01)
 // ボトムアップで作ったクラスなので、「呼ばれてるからpublicにした」は正しいのでGood。
 // done hoshi Ticket.javaに上書きでいいんじゃないかと by jflute (2026/10/01)
@@ -84,17 +86,45 @@ public class Ticket {
     // TODO hoshi なのでなので、TicketBooth側のStringの定義をenumのTicketTypeに置き換えましょう by jflute (2026/12/18)
     private final int initialDays;
     public final TicketType ticketType;
+    // TODO jflute チケットインスタンスになってから本当非必要な情報はticketTypeではなく、「使用できる条件」のように感じました、enumのTicketType段階でその情報を持ってていいと思いました、エンティティで持たなくていい情報だし、enumではチケットの種類（バケパ）が増えたときにそこを見ればいいとしておけばいいようにしたいと思いました
     private int remainingDays;
     private final int price;
 
-    public Ticket(int initialDays, TicketType ticketType, int price) {
-        this.initialDays = initialDays;
+    public Ticket(TicketType ticketType) {
+        this.initialDays = ticketType.getInitialDays();
         // javatry思い出
         //this.isInNow = false;
-        this.remainingDays = initialDays;
         this.ticketType = ticketType;
-        this.price = price;
+        this.remainingDays = initialDays;
+        this.price = ticketType.getPrice();
     }
+
+    public void doInPark() {
+        // DONE hoshi if (remainingDays >= 1) から isInNow = true; までのくだりが... by jflute (2026/10/16)
+        // done jflute そのままメソッドにしたらメソッド内でデクリメントしてもdoInParkで扱うインスタンス変数はいじれないことがわかりました、戻り値にデクリメントした値を指定してやりましたが定石みたいなものはありますか？？
+        // fullDayとnight で全く同じなので(意味も同じ)、どうにか統一したい。
+        // #1on1: remainingDays はインスタンス変数、つまり、メソッド間共有変数なので... (2026/10/29)
+        // remainingDays どっちもそのまま使うことができる。
+        // done hoshi そう言う風に修正してみましょう。 by jflute (2026/10/29)
+        // TODO DONE hoshi FULLじゃなかったらNIGHTって実装になっているけど... by jflute (2026/11/10)
+        // ちょっと伝わりづらいし、PASS_TYPEが増えたりしたらちょっと怖い。
+        // NIGHTパスで、かつ、現在時間がnightじゃなかったら、OUTっていう実装で、
+        // それ以外は普通に大丈夫(decrement)、って実装にするほうが直感的かなと。
+        //        if (ticketType == TicketType.FULL_DAY_PASS_TYPE) {
+        //            decrementRemainingDays();
+        //        } else {
+        //            if (time.equals("night")) {
+        //                decrementRemainingDays();
+        //            } else
+        //                throw new RuntimeException("現在の時刻では使用できません。17時以降に再度お越しください");
+        //        }
+        if(!ticketType.getCanEnter(LocalTime.now())) {
+            throw new TicketCannotEnterException("現在の時刻では使用できません。17時以降に再度お越しください");
+        }
+        decrementRemainingDays();
+        // TODO jflute 例外のクラスを作って、その中でエラー分の出汁わけをする方が、doInParkが入場に関する情報を持たず、入場処理としてのメソッドになれると思いした。デメリットはコードが増えること？？
+    }
+    // TODO jflute このメソッドはチケットの代表的な処理なので一番上にしました
 
     // #1on1: isAlreadyInとisInNowは概念的に同じものだろうか？ (2026/10/16)
     // isAlreadyInは、既存から存在していて、特に説明もないので...いやあった。
@@ -144,27 +174,6 @@ public class Ticket {
     // TODO jflute 次回1on1にて、enumとクラスの違いというか、enumとは？ (2026/12/18)
 
     // #1on1: 現場用語のはなしもした。Ajaxは一般用語 (2026/12/18)
-
-    public void doInPark(String time) {
-        // DONE hoshi if (remainingDays >= 1) から isInNow = true; までのくだりが... by jflute (2026/10/16)
-        // done jflute そのままメソッドにしたらメソッド内でデクリメントしてもdoInParkで扱うインスタンス変数はいじれないことがわかりました、戻り値にデクリメントした値を指定してやりましたが定石みたいなものはありますか？？
-        // fullDayとnight で全く同じなので(意味も同じ)、どうにか統一したい。
-        // #1on1: remainingDays はインスタンス変数、つまり、メソッド間共有変数なので... (2026/10/29)
-        // remainingDays どっちもそのまま使うことができる。
-        // done hoshi そう言う風に修正してみましょう。 by jflute (2026/10/29)
-        // TODO hoshi FULLじゃなかったらNIGHTって実装になっているけど... by jflute (2026/11/10)
-        // ちょっと伝わりづらいし、PASS_TYPEが増えたりしたらちょっと怖い。
-        // NIGHTパスで、かつ、現在時間がnightじゃなかったら、OUTっていう実装で、
-        // それ以外は普通に大丈夫(decrement)、って実装にするほうが直感的かなと。
-        if (ticketType == TicketType.FULL_DAY_PASS_TYPE) {
-            decrementRemainingDays();
-        } else {
-            if (time.equals("night")) {
-                decrementRemainingDays();
-            } else
-                throw new RuntimeException("現在の時刻では使用できません。17時以降に再度お越しください");
-        }
-    }
 
     public void decrementRemainingDays() {
         if (remainingDays >= 1)

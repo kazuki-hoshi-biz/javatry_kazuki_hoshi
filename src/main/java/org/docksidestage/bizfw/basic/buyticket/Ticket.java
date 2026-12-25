@@ -63,9 +63,7 @@ public class Ticket {
     // なので、変数名やメソッド名の変更作業自体は簡単にできる。
     // publicだったら互換性とかを気にしないとだけど、privateなものだったら気軽に直せる。
 
-    static public enum TicketType {
-        FULL_DAY_PASS_TYPE, NIGHT_PASS_TYPE
-    };
+    ;
 
     // done jflute enumはどこに書くのがいいんでしょう、TicketBoothでの識別子定義と役割重複を感じます、二重定義感？
     // done jflute 将来どこからでも使う可能性のある型定義な気がする、実際TiketBoothの引数に渡している

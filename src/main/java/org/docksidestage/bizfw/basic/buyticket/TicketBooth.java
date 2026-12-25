@@ -16,6 +16,10 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
 /**
+ * チケット売り場の機能を持つ
+ * 好きなチケットの購入
+ * 会計
+ * 在庫管理
  * @author jflute
  */
 public class TicketBooth {
@@ -36,8 +40,6 @@ public class TicketBooth {
     // ただ、メンテナンス的な可読性が悪いから、もうちょいわかる「コード」を付けたい。
     // プログラマーにとってわかりやすいコード e.g. all_day_pass, night_pass
     // done hoshi 識別子になるので、識別子っぽい定数名、そして、中身にしましょう by jflute (2026/10/29)
-    public static final String FULL_DAY_PASS_TYPE = "full_day_pass";
-    public static final String NIGHT_PASS_TYPE = "night_pass";
 
     // ===================================================================================
     //                                                                           Attribute
@@ -64,7 +66,7 @@ public class TicketBooth {
     // */
     // done hoshi JavaDoc, 戻り値追加したので、@returnを追加で (日本語でOK) by jflute (2026/10/16)
     /**
-     * Buy one-day passport, method for park guest.
+     * Buy passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
      * @return チケットを返す
      * @throws TicketSoldOutException When ticket in booth is sold out.
@@ -107,17 +109,17 @@ public class TicketBooth {
         // 一方で一方で、TicketBuyResultが戻って来てたらたぶん気にせず呼べる。
         // 戻り値の型に業務的な意味合いが含まれているから。(intは業務色がない)
         // 例えば、Changeというクラスを作って表現するという方法もある。
-        TicketBuyResult result = doBuyPassport(handedMoney, TWO_DAY_PRICE, 2, FULL_DAY_PASS_TYPE);
+        TicketBuyResult result = doBuyPassport(handedMoney, TWO_DAY_PRICE, 2, TicketType.NIGHT_PASS_TYPE);
         return result;
     }
 
     public TicketBuyResult buyFourDayPassport(int handedMoney) {
-        TicketBuyResult result = doBuyPassport(handedMoney, FOUR_DAY_PRICE, 4, FULL_DAY_PASS_TYPE);
+        TicketBuyResult result = doBuyPassport(handedMoney, FOUR_DAY_PRICE, 4, TicketType.FULL_DAY_PASS_TYPE);
         return result;
     }
 
     public TicketBuyResult buyNightOnlyTwoDayPassport(int handedMoney) {
-        TicketBuyResult result = doBuyPassport(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE, 2, NIGHT_PASS_TYPE);
+        TicketBuyResult result = doBuyPassport(handedMoney, NIGHT_ONLY_TWO_DAY_PRICE, 2, TicketType.NIGHT_PASS_TYPE);
         return result;
     }
 
@@ -166,7 +168,7 @@ public class TicketBooth {
      * @throws TicketShortMoneyException 手渡しされたお金が料金に足りなかったら
      * @throws TicketSoldOutException ブース内のチケットが売り切れだったら
      */
-    private TicketBuyResult doBuyPassport(int handedMoney, int price, int days, String ticketType) {
+    private TicketBuyResult doBuyPassport(int handedMoney, int price, int days, TicketType ticketType) {
         validatePurchasable(handedMoney, price);
         reduceQuantity();
         calculateSalesProceeds(price);
@@ -199,8 +201,8 @@ public class TicketBooth {
         return handedMoney - price;
     }
 
-    private TicketBuyResult createBuyResult(int change, int price, int day, String type) {
-        Ticket ticket = new Ticket(day, type, price);
+    private TicketBuyResult createBuyResult(int change, int price, int day, TicketType ticketTypeype) {
+        Ticket ticket = new Ticket(day, ticketTypeype, price);
         TicketBuyResult ticketBuyResult = new TicketBuyResult(change, ticket);
         return ticketBuyResult;
     }

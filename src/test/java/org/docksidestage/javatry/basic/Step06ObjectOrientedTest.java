@@ -15,10 +15,9 @@
  */
 package org.docksidestage.javatry.basic;
 
-import static org.docksidestage.bizfw.basic.buyticket.TicketBooth.FULL_DAY_PASS_TYPE;
-
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
+import org.docksidestage.bizfw.basic.buyticket.TicketType;
 import org.docksidestage.bizfw.basic.objanimal.Animal;
 import org.docksidestage.bizfw.basic.objanimal.BarkedSound;
 import org.docksidestage.bizfw.basic.objanimal.Cat;
@@ -32,7 +31,7 @@ import org.h2.fulltext.FullTextLucene;
 
 /**
  * The test of object-oriented. <br>
- * Operate exercise as javadoc. If it's question style, write your answer before test execution. <br>
+ * Operate exercise as Javadoc. If it's question style, write your answer before test execution. <br>
  * (javadocの通りにエクササイズを実施。質問形式の場合はテストを実行する前に考えて答えを書いてみましょう)
  * @author jflute
  * @author your_name_here
@@ -137,7 +136,7 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
         //
         // if step05 has been finished, you can use this code by jflute (2019/06/15)
         //Ticket ticket = booth.buyOneDayPassport(10000);
-        booth.buyOneDayPassport(10000); // as temporary, remove if you finished step05
+        booth.doBuyPassport(10000, TicketType.ONEDAY_FULL_PASS_TYPE); // as temporary, remove if you finished step05
         //Ticket ticket = new Ticket(7400, FULL_DAY_PASS_NAME); // also here
 
         // *buyOneDayPassport() has this process:
@@ -405,7 +404,7 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
     }
 
     /**
-     * Is Zombie correct as sub-class of Animal? Analyze it in thirty seconds. (thinking only) <br>
+     * Is Zombie correct as subclass of Animal? Analyze it in thirty seconds. (thinking only) <br>
      * (ゾンビは動物クラスのサブクラスとして適切でしょうか？30秒だけ考えてみましょう (考えるだけでOK))
      */
     public void test_objectOriented_zoo() {

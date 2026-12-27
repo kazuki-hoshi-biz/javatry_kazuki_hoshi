@@ -170,7 +170,7 @@ public class TicketBooth {
      * @throws TicketShortMoneyException 手渡しされたお金が料金に足りなかったら
      * @throws TicketSoldOutException ブース内のチケットが売り切れだったら
      */
-    private TicketBuyResult doBuyPassport(int handedMoney, TicketType ticketType) {
+    public TicketBuyResult doBuyPassport(int handedMoney, TicketType ticketType) {
         validatePurchasable(handedMoney, ticketType.getPrice());
         reduceQuantity();
         calculateSalesProceeds(ticketType.getPrice());
@@ -208,7 +208,7 @@ public class TicketBooth {
 
     private TicketBuyResult createTicketBuyResult(int change, Ticket ticket) {
 //        Ticket ticket = new Ticket(ticketType);
-        // TODO jflute ここでnewするのは違う気がしました、小さいメソッドなのに主役級のインスタンスができることに違和感
+        // TODO jflute ここでticketをnewするのは違う気がしました、小さいメソッドなのに主役級のインスタンスができることに違和感
         TicketBuyResult ticketBuyResult = new TicketBuyResult(change, ticket);
         return ticketBuyResult;
     }

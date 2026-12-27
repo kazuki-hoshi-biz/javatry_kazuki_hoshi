@@ -82,8 +82,8 @@ public class Ticket {
     // #1on1: 一方で、TicketBooth側のStringの定義、そのとおり役割重複です。 (2026/12/18)
     // なので、片方は不要。Stringの定義がなくて良いです。enumに置き換えましょう。
     //
-    // TODO hoshi なので、TicketType enum を独立ファイルで定義してみましょう by jflute (2026/12/18)
-    // TODO hoshi なのでなので、TicketBooth側のStringの定義をenumのTicketTypeに置き換えましょう by jflute (2026/12/18)
+    // TODO DONE hoshi なので、TicketType enum を独立ファイルで定義してみましょう by jflute (2026/12/18)
+    // TODO DONE hoshi なのでなので、TicketBooth側のStringの定義をenumのTicketTypeに置き換えましょう by jflute (2026/12/18)
     private final int initialDays;
     public final TicketType ticketType;
     // TODO jflute チケットインスタンスになってから本当非必要な情報はticketTypeではなく、「使用できる条件」のように感じました、enumのTicketType段階でその情報を持ってていいと思いました、エンティティで持たなくていい情報だし、enumではチケットの種類（バケパ）が増えたときにそこを見ればいいとしておけばいいようにしたいと思いました
@@ -99,7 +99,13 @@ public class Ticket {
         this.price = ticketType.getPrice();
     }
 
-    public void doInPark() {
+    public void doInPark(){
+//        doInPark(LocalTime.now());
+        // 考えメモ：本当は現在時刻だけど、テスト用に、指定がなければ朝の時間に入るようにする
+        doInPark(LocalTime.of(10, 0));
+    }
+
+    public void doInPark(LocalTime entryTime) {
         // DONE hoshi if (remainingDays >= 1) から isInNow = true; までのくだりが... by jflute (2026/10/16)
         // done jflute そのままメソッドにしたらメソッド内でデクリメントしてもdoInParkで扱うインスタンス変数はいじれないことがわかりました、戻り値にデクリメントした値を指定してやりましたが定石みたいなものはありますか？？
         // fullDayとnight で全く同じなので(意味も同じ)、どうにか統一したい。
@@ -159,11 +165,11 @@ public class Ticket {
 
     // done jflute 続きのレビュー予定 (2026/10/29)
 
-    // TODO hoshi 引数のtimeは何を入れるの？が不明確。 by jflute (2026/11/10)
+    // TODO DONE hoshi 引数のtimeは何を入れるの？が不明確。 by jflute (2026/11/10)
     // せめてJavaDocでtimeはこうですよって指定したいところ。
     // かつ、列挙できるものであれば、TicketTypeと同じように区分値として何かしら工夫ができるはず。
     //
-    // TODO hoshi 修行++: 引数のtimeは、現在日時由来の値なので... by jflute (2026/11/10)
+    // TODO DONE hoshi 修行++: 引数のtimeは、現在日時由来の値なので... by jflute (2026/11/10)
     // 利用する側が本来意識しなくても解決(導出)できるもの。
     // なので、doInPark()の中でtimeを導き出して引数はない方が自然かなと。
     // done jflute 時間を取得するメソッドを用意したいと考えました、が、下に続く、、

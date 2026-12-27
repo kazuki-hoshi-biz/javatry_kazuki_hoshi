@@ -15,17 +15,18 @@
  */
 package org.docksidestage.javatry.basic;
 
-import static org.docksidestage.bizfw.basic.buyticket.TicketBooth.FULL_DAY_PASS_TYPE;
+import java.time.LocalTime;
 
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth.TicketShortMoneyException;
 import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult;
+import org.docksidestage.bizfw.basic.buyticket.TicketType;
 import org.docksidestage.unit.PlainTestCase;
 
 /**
  * The test of class. <br>
- * Operate exercise as javadoc. If it's question style, write your answer before test execution. <br>
+ * Operate exercise as Javadoc. If it's question style, write your answer before test execution. <br>
  * (javadocの通りにエクササイズを実施。質問形式の場合はテストを実行する前に考えて答えを書いてみましょう) <br>
  * 
  * If ambiguous requirement exists, you can determine specification that seems appropriate. <br>
@@ -45,7 +46,8 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_howToUse_basic() {
         TicketBooth booth = new TicketBooth();
-        booth.buyOneDayPassport(7400); // salesProceedsの内容が変わってそう、quantityは1減ってる
+//        booth.buyOneDayPassport(7400); // salesProceedsの内容が変わってそう、quantityは1減ってる
+        booth.doBuyPassport(7400, TicketType.ONEDAY_FULL_PASS_TYPE);
         int sea = booth.getQuantity(); // 最初10で1へって9、コードの命名的にもそんな感じする
         log(sea); // your answer? => 9
     }
@@ -53,7 +55,7 @@ public class Step05ClassTest extends PlainTestCase {
     /** Same as the previous method question. (前のメソッドの質問と同じ) */
     public void test_class_howToUse_overpay() {
         TicketBooth booth = new TicketBooth();
-        booth.buyOneDayPassport(10000); // どう変わってるか見なきゃか10000
+        booth.doBuyPassport(10000, TicketType.ONEDAY_FULL_PASS_TYPE); // どう変わってるか見なきゃか10000
         Integer sea = booth.getSalesProceeds();
         log(sea); // your answer? => 10000, 修正後：7400
     }
@@ -78,7 +80,7 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBooth booth = new TicketBooth();
         int handedMoney = 7399;
         try {
-            booth.buyOneDayPassport(handedMoney);
+            booth.doBuyPassport(handedMoney, TicketType.ONEDAY_FULL_PASS_TYPE);
             fail("always exception but none");
         } catch (TicketShortMoneyException continued) {
             log("Failed to buy one-day passport: money=" + handedMoney, continued);
@@ -108,7 +110,7 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_letsFix_salesProceedsIncrease() {
         TicketBooth booth = new TicketBooth();
-        booth.buyOneDayPassport(10000);
+        booth.doBuyPassport(10000, TicketType.ONEDAY_FULL_PASS_TYPE);
         Integer sea = booth.getSalesProceeds();
         log(sea); // should be same as one-day price, visual check here
     }
@@ -123,7 +125,7 @@ public class Step05ClassTest extends PlainTestCase {
         //         uncomment after making the method
         TicketBooth booth = new TicketBooth();
         int money = 14000;
-        int change = booth.buyTwoDayPassport(money).getChange(); // 後続の変更でgetChangeを付け足す必要がありました
+        int change = booth.doBuyPassport(money, TicketType.TWODAY_FULL_PASS_TYPE).getChange(); // 後続の変更でgetChangeを付け足す必要がありました
         Integer sea = booth.getSalesProceeds() + change;
         log(sea); // should be same as money
 
@@ -138,7 +140,7 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_letsFix_refactor_recycle() {
         TicketBooth booth = new TicketBooth();
-        booth.buyOneDayPassport(10000);
+        booth.doBuyPassport(10000, TicketType.ONEDAY_FULL_PASS_TYPE);
         log(booth.getQuantity(), booth.getSalesProceeds()); // should be same as before-fix
     }
 
@@ -152,10 +154,11 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_moreFix_return_ticket() {
         // uncomment out after modifying the method
         TicketBooth booth = new TicketBooth();
-        Ticket oneDayPassport = booth.buyOneDayPassport(10000);
+        TicketBuyResult buyResult = booth.doBuyPassport(10000, TicketType.ONEDAY_FULL_PASS_TYPE);
+        Ticket oneDayPassport = buyResult.getTicket();
         log(oneDayPassport.getDisplayPrice()); // should be same as one-day price
         log(oneDayPassport.isAlreadyIn()); // should be false
-        oneDayPassport.doInPark("morning");
+        oneDayPassport.doInPark(LocalTime.of(10, 0));
         log(oneDayPassport.isAlreadyIn()); // should be true
     }
 
@@ -172,7 +175,7 @@ public class Step05ClassTest extends PlainTestCase {
         // uncomment after modifying the method
         TicketBooth booth = new TicketBooth();
         int handedMoney = 20000;
-        TicketBuyResult buyResult = booth.buyTwoDayPassport(handedMoney);
+        TicketBuyResult buyResult = booth.doBuyPassport(handedMoney, TicketType.TWODAY_FULL_PASS_TYPE);
         Ticket twoDayPassport = buyResult.getTicket();
         int change = buyResult.getChange();
         log(twoDayPassport.getDisplayPrice() + change); // should be same as money
@@ -187,11 +190,12 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_moreFix_usePluralDays() {
         // your confirmation code here
         TicketBooth booth = new TicketBooth();
-        Ticket twoDayPassport = booth.buyTwoDayPassport(15000).getTicket();
+        TicketBuyResult buyResult = booth.doBuyPassport(15000, TicketType.TWODAY_FULL_PASS_TYPE);
+        Ticket twoDayPassport = buyResult.getTicket();
         try {
             // 入場を２回行う
-            twoDayPassport.doInPark("morning");
-            twoDayPassport.doInPark("evening");
+            twoDayPassport.doInPark(LocalTime.of(10, 0));
+            twoDayPassport.doInPark(LocalTime.of(18, 0));
             log("2回入場する処理に成功");
         } catch (RuntimeException e) {
             log("2回入場する処理に失敗");
@@ -202,7 +206,7 @@ public class Step05ClassTest extends PlainTestCase {
             // 入れない時の表現が例外になっているから、呼び出し側でそれを検知するならtry/catchにならざるをえない。
             // $3日とか4日にも対応しないといけない？
             // それでいうと、1日にも対応していないといけない。 → コード的には大丈夫そう。
-            twoDayPassport.doInPark("evening");
+            twoDayPassport.doInPark(LocalTime.of(18, 0));
         } catch (RuntimeException e) {
             log("3回目の入場を制限する処理に成功");
         }
@@ -215,11 +219,12 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_moreFix_whetherTicketType() {
         // uncomment when you implement this exercise
         TicketBooth booth = new TicketBooth();
-        Ticket oneDayPassport = booth.buyOneDayPassport(10000);
+        TicketBuyResult buyResult = booth.doBuyPassport(10000, TicketType.ONEDAY_FULL_PASS_TYPE);
+        Ticket oneDayPassport = buyResult.getTicket();
         showTicketIfNeeds(oneDayPassport);
         //        TicketBuyResult buyResult = booth.buyTwoDayPassport(10000);
-        TicketBuyResult buyResult = booth.buyTwoDayPassport(20000);
-        Ticket twoDayPassport = buyResult.getTicket();
+        TicketBuyResult buyResult_2 = booth.doBuyPassport(20000, TicketType.TWODAY_FULL_PASS_TYPE);
+        Ticket twoDayPassport = buyResult_2.getTicket();
         showTicketIfNeeds(twoDayPassport);
     }
 
@@ -239,11 +244,13 @@ public class Step05ClassTest extends PlainTestCase {
         // たいがい、こういうのは忘れて、というか、抜けて、本番で障害になる。
         // 業務で新しい概念を追加したら、既存コードがそれに対応できてるか？確認する必要がある。
         // TODO hoshi 修行++: 優待パスみたいなものが出て来ても大丈夫な実装にしておく by jflute (2026/10/29)
-        if (ticket.getInitialDays() == 2 && ticket.ticketType.equals(FULL_DAY_PASS_TYPE)) { // write determination for two-day passport
-            log("two-day passport");
-        } else {
-            log("other");
-        }
+        // TODO jflute ログにenumの型を出すようにしました
+//        if (ticket.getInitialDays() == 2 && ticket.ticketType.equals(FULL_DAY_PASS_TYPE)) { // write determination for two-day passport
+//            log("two-day passport");
+//        } else {
+//            log("other");
+//        }
+        log("種別: " + ticket.ticketType + ", 値段: " + ticket.ticketType.getPrice());
     }
 
     // ===================================================================================
@@ -257,8 +264,8 @@ public class Step05ClassTest extends PlainTestCase {
         // your confirmation code here
         TicketBooth booth = new TicketBooth();
         int money = 24000;
-        TicketBuyResult fourDayPassport = booth.buyFourDayPassport(money);
-        Integer sea = booth.getSalesProceeds() + fourDayPassport.getChange();
+        TicketBuyResult buyResult = booth.doBuyPassport(money, TicketType.FOURDAY_FULL_PASS_TYPE);
+        Integer sea = booth.getSalesProceeds() + buyResult.getChange();
         log(sea); // should be same as money
         int land = booth.getQuantity();
         log(land);
@@ -272,21 +279,21 @@ public class Step05ClassTest extends PlainTestCase {
         // your confirmation code here
         TicketBooth booth = new TicketBooth();
         int money = 24000;
-        TicketBuyResult buyResult = booth.buyNightOnlyTwoDayPassport(money);
+        TicketBuyResult buyResult = booth.doBuyPassport(money, TicketType.TWODAY_NIGHT_PASS_TYPE);
         Integer sea = booth.getSalesProceeds() + buyResult.getChange();
         log(sea); // should be same as money
         int land = booth.getQuantity();
         log(land);
         Ticket nightOnlyTwoDayPassport = buyResult.getTicket();
         try {
-            nightOnlyTwoDayPassport.doInPark("morning");
+            nightOnlyTwoDayPassport.doInPark(LocalTime.of(10, 0));
         } catch (RuntimeException e) {
             log(e);
         }
         try {
-            nightOnlyTwoDayPassport.doInPark("night");
-            nightOnlyTwoDayPassport.doInPark("night");
-            nightOnlyTwoDayPassport.doInPark("night");
+            nightOnlyTwoDayPassport.doInPark(LocalTime.of(18, 0));
+            nightOnlyTwoDayPassport.doInPark(LocalTime.of(18, 0));
+            nightOnlyTwoDayPassport.doInPark(LocalTime.of(18, 0));
         } catch (RuntimeException e) {
             log(e);
         }
@@ -337,7 +344,7 @@ public class Step05ClassTest extends PlainTestCase {
     }
 
     /**
-     * Write intelligent JavaDoc comments seriously on the public classes/constructors/methods of the Ticket class. <br>
+     * Write intelligent Javadoc comments seriously on the public classes/constructors/methods of the Ticket class. <br>
      * (Ticketクラスのpublicなクラス/コンストラクター/メソッドに、気の利いたJavaDocコメントを本気で書いてみましょう) <br>
      * <br>
      * Seriously → With the intention that the Ticket class (for example) becomes open source and is used by hundreds of people. <br>

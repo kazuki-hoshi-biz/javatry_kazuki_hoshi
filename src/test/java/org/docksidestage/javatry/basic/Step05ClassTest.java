@@ -33,7 +33,7 @@ import org.docksidestage.unit.PlainTestCase;
  * (要件が曖昧なところがあれば、適切だと思われる仕様を決めても良いです)
  * 
  * @author jflute
- * @author your_name_here
+ * @author Kazuki Hoshi
  */
 public class Step05ClassTest extends PlainTestCase {
 
@@ -157,9 +157,9 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBuyResult buyResult = booth.doBuyPassport(10000, TicketType.ONEDAY_FULL_PASS_TYPE);
         Ticket oneDayPassport = buyResult.getTicket();
         log(oneDayPassport.getDisplayPrice()); // should be same as one-day price
-        log(oneDayPassport.isAlreadyIn()); // should be false
+        log(oneDayPassport.checkRemainingDays()); // should be false
         oneDayPassport.doInPark(LocalTime.of(10, 0));
-        log(oneDayPassport.isAlreadyIn()); // should be true
+        log(oneDayPassport.checkRemainingDays()); // should be true
     }
 
     // どこにクラスを定義すればいいかわからず、TicketBoothクラスの中にpublicで定義しました、そしたらメソッドもpublicにする必要が出てきてうーんという気持ちになりました

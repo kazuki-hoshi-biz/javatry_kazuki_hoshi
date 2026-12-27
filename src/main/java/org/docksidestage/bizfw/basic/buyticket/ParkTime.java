@@ -2,6 +2,9 @@ package org.docksidestage.bizfw.basic.buyticket;
 
 import java.time.LocalTime;
 
+/**
+ * パーク特有の時間定義
+ */
 public enum ParkTime {
     OPEN(LocalTime.of(9, 0)),
     NIGHT_START(LocalTime.of(17, 0)),

@@ -20,6 +20,12 @@ import java.time.LocalTime;
 // #1on1: $publicにするかprivateにするか迷った。呼ばれてるからpublicにしたけど (2026/10/01)
 // ボトムアップで作ったクラスなので、「呼ばれてるからpublicにした」は正しいのでGood。
 // done hoshi Ticket.javaに上書きでいいんじゃないかと by jflute (2026/10/01)
+
+/**
+ * チケットのエンティティを作るクラス
+ * 入園
+ * 入園可能かどうか
+ */
 public class Ticket {
     // DONE hoshi インスタンス変数、immutableにできるならimmutableにしちゃいましょう by jflute (2026/10/01)
     // つまり、finalをつける。(コンストラクターで受け取った固定値はfinalで保持しておきたい)
@@ -84,21 +90,27 @@ public class Ticket {
     //
     // TODO DONE hoshi なので、TicketType enum を独立ファイルで定義してみましょう by jflute (2026/12/18)
     // TODO DONE hoshi なのでなので、TicketBooth側のStringの定義をenumのTicketTypeに置き換えましょう by jflute (2026/12/18)
-    private final int initialDays;
+    //private final int initialDays;
     public final TicketType ticketType;
     // TODO jflute チケットインスタンスになってから本当非必要な情報はticketTypeではなく、「使用できる条件」のように感じました、enumのTicketType段階でその情報を持ってていいと思いました、エンティティで持たなくていい情報だし、enumではチケットの種類（バケパ）が増えたときにそこを見ればいいとしておけばいいようにしたいと思いました
     private int remainingDays;
     private final int price;
 
     public Ticket(TicketType ticketType) {
-        this.initialDays = ticketType.getInitialDays();
+        //this.initialDays = ticketType.getInitialDays();
         // javatry思い出
         //this.isInNow = false;
         this.ticketType = ticketType;
-        this.remainingDays = initialDays;
+        this.remainingDays = ticketType.getInitialDays();
         this.price = ticketType.getPrice();
     }
 
+    /**
+     * 入場処理
+     * 入場可能かのチェックをし、入園できたら残り日数を減らす
+     * 引数がなければAM10:00の入園とする
+     * 引数があればその時間の入園とする
+     */
     public void doInPark(){
 //        doInPark(LocalTime.now());
         // 考えメモ：本当は現在時刻だけど、テスト用に、指定がなければ朝の時間に入るようにする
@@ -124,11 +136,12 @@ public class Ticket {
         //            } else
         //                throw new RuntimeException("現在の時刻では使用できません。17時以降に再度お越しください");
         //        }
-        if(!ticketType.getCanEnter(LocalTime.now())) {
+        if(!ticketType.getCanEnterTime(LocalTime.now())) {
             throw new TicketCannotEnterException("現在の時刻では使用できません。17時以降に再度お越しください");
         }
-        decrementRemainingDays();
-        // TODO jflute 例外のクラスを作って、その中でエラー分の出汁わけをする方が、doInParkが入場に関する情報を持たず、入場処理としてのメソッドになれると思いした。デメリットはコードが増えること？？
+        if(checkRemainingDays())
+            decrementRemainingDays();
+        // TODO jflute 例外の親クラスを作って、その中でエラー分のだしわけをした方が、doInParkが入場に関する情報を持たず、入場処理としてのメソッドになれると思いした。デメリットはコードが増えること？？
     }
     // TODO jflute このメソッドはチケットの代表的な処理なので一番上にしました
 
@@ -142,26 +155,35 @@ public class Ticket {
     // #1on1: doOutPark()があったら現在の状態を管理する必要があるのでisInNowが必要だったけど... (2026/10/29)
     // doOutPark()自体がなくて良いと言うところであれば、isInNowも要らないかと。
     // (isAlreadyInを実現するのに、isInNowは不要でもあるので)
-    public boolean isAlreadyIn() {
-        if (remainingDays == 0) {
-            return true;
-        } else if (remainingDays > 0) {
-            return false;
-        } else { // マイナスの場合
-            // #1on1: 念のための例外を入れておくことは悪くないが... (2026/12/18)
-            // $returnが足りてなくてコンパイルエラーになって入れたというところ。
-            // 確かに、本当に想定外のバグがあったときのデバッグのしやすさのために例外にすることはあるが...
-            // このbooleanの判定のレベルのメソッドであれば、単純にfalseを戻すだけでも悪くはない。
-            // なので、ここは return false; というのも全然アリ。(想定外を気にしていたらキリがないので)
-            // (隕石が降ってくることを常に意識できるか？)
-            // (現場のコードで通じるところがあったのでそこも深堀り)
-            //
-            // 一方で、boolean戻しで統一するなら、trueになる箇所が一箇所だけなので、
-            // e.g. return remainingDays == 0;
-            // ↑これでOKということになる。
-            throw new RuntimeException("使用回数で不備があります");
-        }
+//    public boolean isAlreadyIn() {
+//        if (remainingDays == 0) {
+//            return true;
+//        } else if (remainingDays > 0) {
+//            return false;
+//        } else { // マイナスの場合
+//            // #1on1: 念のための例外を入れておくことは悪くないが... (2026/12/18)
+//            // $returnが足りてなくてコンパイルエラーになって入れたというところ。
+//            // 確かに、本当に想定外のバグがあったときのデバッグのしやすさのために例外にすることはあるが...
+//            // このbooleanの判定のレベルのメソッドであれば、単純にfalseを戻すだけでも悪くはない。
+//            // なので、ここは return false; というのも全然アリ。(想定外を気にしていたらキリがないので)
+//            // (隕石が降ってくることを常に意識できるか？)
+//            // (現場のコードで通じるところがあったのでそこも深堀り)
+//            //
+//            // 一方で、boolean戻しで統一するなら、trueになる箇所が一箇所だけなので、
+//            // e.g. return remainingDays == 0;
+//            // ↑これでOKということになる。
+//            throw new RuntimeException("使用回数で不備があります");
+//        }
+//    }
+
+    /**
+     * 残り日数がまだあるかチェックする
+     * @return boolean
+     */
+    public boolean checkRemainingDays(){
+        return !(remainingDays == 0);
     }
+
 
     // done jflute 続きのレビュー予定 (2026/10/29)
 
@@ -181,7 +203,7 @@ public class Ticket {
 
     // #1on1: 現場用語のはなしもした。Ajaxは一般用語 (2026/12/18)
 
-    public void decrementRemainingDays() {
+    private void decrementRemainingDays() {
         if (remainingDays >= 1)
             remainingDays--;
         else
@@ -196,7 +218,7 @@ public class Ticket {
     // というのは、あまり業務理解で重要なコードじゃない (動作的には大切だけど)
     // (それよりも、doInPark()とか業務的なメソッドが大事なので、それらは上に)
     public int getInitialDays() {
-        return initialDays;
+        return ticketType.getInitialDays();
     }
 
     public int getDisplayPrice() {

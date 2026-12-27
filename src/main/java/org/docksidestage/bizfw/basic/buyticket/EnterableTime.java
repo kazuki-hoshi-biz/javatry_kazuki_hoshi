@@ -1,5 +1,8 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
+/**
+ * チケットの時間定義
+ */
 public enum EnterableTime {
     ALL_DAY,
     NIGHT_ONLY;

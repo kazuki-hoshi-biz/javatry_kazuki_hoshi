@@ -10,7 +10,8 @@ import java.time.LocalTime;
 
 /**
  * チケットの種別
- * 入園できる日数、チケットの値段、入園できる時間帯
+ * 入園できる日数、チケットの値段、入園できる時間かどうか
+ *
  */
 public enum TicketType {
     ONEDAY_FULL_PASS_TYPE(1, 7400, EnterableTime.ALL_DAY), TWODAY_FULL_PASS_TYPE(2, 13200, EnterableTime.ALL_DAY), FOURDAY_FULL_PASS_TYPE(4,
@@ -34,7 +35,7 @@ public enum TicketType {
         return price;
     }
 
-    public boolean getCanEnter(LocalTime time) {
+    public boolean getCanEnterTime(LocalTime time) {
         return checkCanEnter(time);
     }
     // TODO jflute ゲッターかセッターのみにしておくとわかりやすいかと思ってこのメソッドを入れました

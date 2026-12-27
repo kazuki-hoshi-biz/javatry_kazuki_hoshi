@@ -1,6 +1,10 @@
 package org.docksidestage.bizfw.basic.buyticket;
 
 // done hoshi Resultクラスも、TicketBoothの隣に独立ファイルで作るでいいかなと by jflute (2026/10/01)
+
+/**
+ * チケットの購入結果のインスタンスを作るクラス
+ */
 public class TicketBuyResult {
     // done hoshi インスタンス変数、immutableにできるならimmutableにしちゃいましょう by jflute (2026/10/01)
     // つまり、finalをつける。(コンストラクターで受け取った固定値はfinalで保持しておきたい)

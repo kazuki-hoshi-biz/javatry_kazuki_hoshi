@@ -180,6 +180,11 @@ public class TicketBooth {
         return createTicketBuyResult(change, ticket);
     }
 
+    /**
+     * 受け突った金額とチケットの在庫からチケットの販売が不可能な場合エラーを投げる
+     * @param handedMoney
+     * @param price
+     */
     private void validatePurchasable(int handedMoney, int price) {
         if (handedMoney < price) {
             throw new TicketShortMoneyException("Short money: " + handedMoney);
@@ -194,6 +199,10 @@ public class TicketBooth {
         --quantity;
     }
 
+    /**
+     * インスタンス内の売り上げを合算する
+     * @param price
+     */
     private void calculateSalesProceeds(int price) {
         if (salesProceeds != null) { // second or more purchase
             salesProceeds += price;
@@ -202,10 +211,21 @@ public class TicketBooth {
         }
     }
 
+    /**
+     * @param handedMoney
+     * @param price
+     * @return お釣りの値
+     */
     private int calculateChange(int handedMoney, int price) {
         return handedMoney - price;
     }
 
+    /**
+     * 購入結果のインスタンスを作る
+     * @param change
+     * @param ticket
+     * @return ticketBuyResult
+     */
     private TicketBuyResult createTicketBuyResult(int change, Ticket ticket) {
 //        Ticket ticket = new Ticket(ticketType);
         // TODO jflute ここでticketをnewするのは違う気がしました、小さいメソッドなのに主役級のインスタンスができることに違和感
@@ -214,7 +234,6 @@ public class TicketBooth {
     }
 
     public static class TicketSoldOutException extends RuntimeException {
-
         private static final long serialVersionUID = 1L;
 
         public TicketSoldOutException(String msg) {
@@ -223,7 +242,6 @@ public class TicketBooth {
     }
 
     public static class TicketShortMoneyException extends RuntimeException {
-
         private static final long serialVersionUID = 1L;
 
         public TicketShortMoneyException(String msg) {

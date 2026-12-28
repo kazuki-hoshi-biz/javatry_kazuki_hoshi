@@ -17,6 +17,7 @@ package org.docksidestage.javatry.basic;
 
 import org.docksidestage.bizfw.basic.buyticket.Ticket;
 import org.docksidestage.bizfw.basic.buyticket.TicketBooth;
+import org.docksidestage.bizfw.basic.buyticket.TicketBuyResult;
 import org.docksidestage.bizfw.basic.buyticket.TicketType;
 import org.docksidestage.bizfw.basic.objanimal.Animal;
 import org.docksidestage.bizfw.basic.objanimal.BarkedSound;
@@ -53,29 +54,34 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
         // [ticket booth info]
         //
         // simulation: actually these variables should be more wide scope
-        int oneDayPrice = 7400;
-        int quantity = 10;
+        //int oneDayPrice = 7400;
+        //int quantity = 10;
         Integer salesProceeds = null;
+        // TODO jflute チケットの情報は購入者が看板などを見て伝えるイメージで、チケットブースもその情報を持っているのでここで定義は不要だと思いました
 
         //
         // [buy one-day passport]
         //
         // simulation: actually this money should be from customer
         int handedMoney = 10000;
-        if (quantity <= 0) {
+        TicketBooth booth = new TicketBooth();
+        TicketBuyResult buyResult = booth.doBuyPassport(handedMoney, TicketType.ONEDAY_FULL_PASS_TYPE);
+        if (booth.getQuantity(TicketType.ONEDAY_FULL_PASS_TYPE) <= 0) {
             throw new IllegalStateException("Sold out");
         }
-        --quantity;
-        if (handedMoney < oneDayPrice) {
+        // --quantity;
+        if (handedMoney < TicketType.ONEDAY_FULL_PASS_TYPE.getPrice()) {
             throw new IllegalStateException("Short money: handedMoney=" + handedMoney);
         }
-        salesProceeds = handedMoney;
+        //salesProceeds = handedMoney;
+        salesProceeds = booth.getSalesProceeds();
+        // TODO jflute ブースの情報はゲッターから取るようにしました
 
         //
         // [ticket info]
         //
         // simulation: actually these variables should be more wide scope
-        int displayPrice = quantity;
+        int displayPrice = buyResult.getTicket().getDisplayPrice();
         boolean alreadyIn = false;
 
         // other processes here...
@@ -87,14 +93,14 @@ public class Step06ObjectOrientedTest extends PlainTestCase {
         //
         // simulation: actually this process should be called by other trigger
         if (alreadyIn) {
-            throw new IllegalStateException("Already in park by this ticket: displayPrice=" + quantity);
+            throw new IllegalStateException("Already in park by this ticket: displayPrice=" + displayPrice);
         }
         alreadyIn = true;
 
         //
         // [final process]
         //
-        saveBuyingHistory(quantity, displayPrice, salesProceeds, alreadyIn);
+        saveBuyingHistory(booth.getQuantity(TicketType.ONEDAY_FULL_PASS_TYPE), displayPrice, salesProceeds, alreadyIn);
     }
 
     private void saveBuyingHistory(int quantity, Integer salesProceeds, int displayPrice, boolean alreadyIn) {

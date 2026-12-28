@@ -56,6 +56,7 @@ public abstract class Animal implements Loudable {
         BarkedSound barkedSound = doBark(barkWord);
         return barkedSound;
     }
+    // メモ：HitPointが3減る
 
     protected void breatheIn() { // actually depends on barking
         logger.debug("...Breathing in for barking"); // dummy implementation

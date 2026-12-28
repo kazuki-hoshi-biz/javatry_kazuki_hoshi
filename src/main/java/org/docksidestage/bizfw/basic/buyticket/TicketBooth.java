@@ -15,6 +15,9 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * チケット売り場の機能を持つ
  * 好きなチケットの購入と会計
@@ -26,7 +29,7 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                          Definition
     //                                                                          ==========
-    private static final int MAX_QUANTITY = 10;
+    //private static final int MAX_QUANTITY = 10;
 
     // #1on1: $TicketがticketTypeでこっちはnameで、統一感が、役割なのか？中身なのか？ (2026/10/29)
     // まさしく、役割(種別識別子)を名前にするのか？中身(種別名)を名前にするか？
@@ -39,13 +42,16 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                           Attribute
     //                                                                           =========
-    private int quantity = MAX_QUANTITY;
+    //private int quantity = MAX_QUANTITY;
+    private final int INITIAL_QUANTITY = 3;
     private Integer salesProceeds; // null allowed: until first purchase
+    private Map<TicketType, Integer> quantity;
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
     public TicketBooth() {
+        this.quantity = createQuantity(INITIAL_QUANTITY);
     }
 
     // ===================================================================================
@@ -171,8 +177,8 @@ public class TicketBooth {
      * @throws TicketSoldOutException ブース内のチケットが売り切れだったら
      */
     public TicketBuyResult doBuyPassport(int handedMoney, TicketType ticketType) {
-        validatePurchasable(handedMoney, ticketType.getPrice());
-        reduceQuantity();
+        validatePurchasable(handedMoney, ticketType);
+        reduceQuantity(ticketType);
         calculateSalesProceeds(ticketType.getPrice());
         int change = calculateChange(handedMoney, ticketType.getPrice());
         // TODO jflute TicketBuyResultは購入ができた場合の購入結果だけをまとめるものとしているが適切でしょうか、お釣りの計算を含めるべきか、あるいは購入失敗の結果も含めるべきか
@@ -182,26 +188,31 @@ public class TicketBooth {
 
     /**
      * 受け突った金額とチケットの在庫からチケットの販売が不可能な場合エラーを投げる
-     * @param handedMoney
-     * @param price
+     * @param handedMoney 受け取る金額
+     * @param ticketType 購入するチケット
      */
-    private void validatePurchasable(int handedMoney, int price) {
-        if (handedMoney < price) {
+    private void validatePurchasable(int handedMoney, TicketType ticketType) {
+        if (handedMoney < ticketType.getPrice()) {
             throw new TicketShortMoneyException("Short money: " + handedMoney);
         }
-        if (quantity <= 0) {
+        if (getQuantity(ticketType) <= 0) {
             throw new TicketSoldOutException("Sold out");
         }
     }
     // TODO jflute 責務の分離？みたいな感じで他の情報を持たない方がいいと聞いたので、enumを引数にしていません、リファクタとかはしやすそうと思いましたが、他にどんな意味があるのでしょうか
 
-    private void reduceQuantity() {
-        --quantity;
+    private void reduceQuantity(TicketType ticketType) {
+        try {
+            quantity.compute(ticketType, (k, q) -> q - 1);
+        }catch(NullPointerException e){
+            e.printStackTrace();
+        }
+        // TODO jflute nullPointerExeptionの可能性があると言われたので無理やり投げるようにしました、できればnullにならないようにしたいです
     }
 
     /**
      * インスタンス内の売り上げを合算する
-     * @param price
+     * @param price 今の売り上げ
      */
     private void calculateSalesProceeds(int price) {
         if (salesProceeds != null) { // second or more purchase
@@ -212,8 +223,8 @@ public class TicketBooth {
     }
 
     /**
-     * @param handedMoney
-     * @param price
+     * @param handedMoney 受け取ったお金
+     * @param price チケットの値段
      * @return お釣りの値
      */
     private int calculateChange(int handedMoney, int price) {
@@ -222,8 +233,8 @@ public class TicketBooth {
 
     /**
      * 購入結果のインスタンスを作る
-     * @param change
-     * @param ticket
+     * @param change お釣り
+     * @param ticket チケット
      * @return ticketBuyResult
      */
     private TicketBuyResult createTicketBuyResult(int change, Ticket ticket) {
@@ -252,11 +263,27 @@ public class TicketBooth {
     // ===================================================================================
     //                                                                            Accessor
     //                                                                            ========
-    public int getQuantity() {
-        return quantity;
+    public int getQuantity(TicketType ticketType) {
+        return quantity.get(ticketType);
     }
 
     public Integer getSalesProceeds() {
         return salesProceeds;
     }
+
+    /**
+     * チケットタイプごとに在庫を用意する
+     * @return チケットタイプがキーの在庫マップ
+     */
+    private Map<TicketType, Integer> createQuantity(int initialQuantity) {
+        Map<TicketType, Integer> map = new HashMap<>();
+        for(TicketType type : TicketType.values()) {
+            map.put(type, initialQuantity);
+        }
+        return map;
+    }
+
+//    public Integer getQuantity(TicketType ticketType) {
+//
+//    }
 }

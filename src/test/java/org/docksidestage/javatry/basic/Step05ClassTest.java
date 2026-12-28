@@ -47,8 +47,8 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_howToUse_basic() {
         TicketBooth booth = new TicketBooth();
 //        booth.buyOneDayPassport(7400); // salesProceedsの内容が変わってそう、quantityは1減ってる
-        booth.doBuyPassport(7400, TicketType.ONEDAY_FULL_PASS_TYPE);
-        int sea = booth.getQuantity(); // 最初10で1へって9、コードの命名的にもそんな感じする
+        TicketBuyResult buyResult = booth.doBuyPassport(7400, TicketType.ONEDAY_FULL_PASS_TYPE);
+        int sea = booth.getQuantity(buyResult.getTicket().ticketType); // 最初10で1へって9、コードの命名的にもそんな感じする
         log(sea); // your answer? => 9
     }
 
@@ -80,12 +80,14 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBooth booth = new TicketBooth();
         int handedMoney = 7399;
         try {
-            booth.doBuyPassport(handedMoney, TicketType.ONEDAY_FULL_PASS_TYPE);
+            TicketBuyResult buyResult = booth.doBuyPassport(handedMoney, TicketType.ONEDAY_FULL_PASS_TYPE);
             fail("always exception but none");
+            return booth.getQuantity(buyResult.getTicket().ticketType);
         } catch (TicketShortMoneyException continued) {
             log("Failed to buy one-day passport: money=" + handedMoney, continued);
         }
-        return booth.getQuantity();
+        return 0;
+        // TODO jflute テストコードでtry, catchをやるとややこしいと感じました、購入結果をnewするところでtryするとreturnに使えなかったのでtryの中にreturnを入れて、抜けてきたものは0を返すようにしています
     }
 
     // ===================================================================================
@@ -125,12 +127,13 @@ public class Step05ClassTest extends PlainTestCase {
         //         uncomment after making the method
         TicketBooth booth = new TicketBooth();
         int money = 14000;
-        int change = booth.doBuyPassport(money, TicketType.TWODAY_FULL_PASS_TYPE).getChange(); // 後続の変更でgetChangeを付け足す必要がありました
+        TicketBuyResult buyResult = booth.doBuyPassport(money, TicketType.TWODAY_FULL_PASS_TYPE);
+        int change = buyResult.getChange(); // 後続の変更でgetChangeを付け足す必要がありました
         Integer sea = booth.getSalesProceeds() + change;
         log(sea); // should be same as money
 
         // and show two-day passport quantity here
-        int land = booth.getQuantity();
+        int land = booth.getQuantity(buyResult.getTicket().ticketType);
         log(land);
     }
 
@@ -140,8 +143,8 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_letsFix_refactor_recycle() {
         TicketBooth booth = new TicketBooth();
-        booth.doBuyPassport(10000, TicketType.ONEDAY_FULL_PASS_TYPE);
-        log(booth.getQuantity(), booth.getSalesProceeds()); // should be same as before-fix
+        TicketBuyResult buyResult = booth.doBuyPassport(10000, TicketType.ONEDAY_FULL_PASS_TYPE);
+        log(booth.getQuantity(buyResult.getTicket().ticketType), booth.getSalesProceeds()); // should be same as before-fix
     }
 
     // ===================================================================================
@@ -267,7 +270,7 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBuyResult buyResult = booth.doBuyPassport(money, TicketType.FOURDAY_FULL_PASS_TYPE);
         Integer sea = booth.getSalesProceeds() + buyResult.getChange();
         log(sea); // should be same as money
-        int land = booth.getQuantity();
+        int land = booth.getQuantity(buyResult.getTicket().ticketType);
         log(land);
     }
 
@@ -282,7 +285,7 @@ public class Step05ClassTest extends PlainTestCase {
         TicketBuyResult buyResult = booth.doBuyPassport(money, TicketType.TWODAY_NIGHT_PASS_TYPE);
         Integer sea = booth.getSalesProceeds() + buyResult.getChange();
         log(sea); // should be same as money
-        int land = booth.getQuantity();
+        int land = booth.getQuantity(buyResult.getTicket().ticketType);
         log(land);
         Ticket nightOnlyTwoDayPassport = buyResult.getTicket();
         try {
@@ -365,5 +368,16 @@ public class Step05ClassTest extends PlainTestCase {
      */
     public void test_class_moreFix_zonedQuantity() {
         // your confirmation code here
+        TicketBooth booth = new TicketBooth();
+        int money = 300000;
+        TicketBuyResult buyResult1 = booth.doBuyPassport(money, TicketType.TWODAY_NIGHT_PASS_TYPE);
+        TicketBuyResult buyResult2 = booth.doBuyPassport(buyResult1.getChange(), TicketType.TWODAY_NIGHT_PASS_TYPE);
+        TicketBuyResult buyResult3 = booth.doBuyPassport(buyResult2.getChange(), TicketType.ONEDAY_FULL_PASS_TYPE);
+        TicketBuyResult buyResult4 = booth.doBuyPassport(buyResult3.getChange(), TicketType.ONEDAY_FULL_PASS_TYPE);
+        booth.doBuyPassport(buyResult4.getChange(), TicketType.ONEDAY_FULL_PASS_TYPE);
+        log("ワンデイパスの在庫" + booth.getQuantity(TicketType.ONEDAY_FULL_PASS_TYPE));
+        log("ツーデイパスの在庫" + booth.getQuantity(TicketType.TWODAY_FULL_PASS_TYPE));
+        log("ツーデイナイトパスの在庫" + booth.getQuantity(TicketType.TWODAY_NIGHT_PASS_TYPE));
     }
+    // TODO jflute それぞれで在庫が減ってることを確認しました
 }

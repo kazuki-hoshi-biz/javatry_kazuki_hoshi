@@ -14,8 +14,12 @@ import java.time.LocalTime;
  *
  */
 public enum TicketType {
-    ONEDAY_FULL_PASS_TYPE(1, 7400, EnterableTime.ALL_DAY), TWODAY_FULL_PASS_TYPE(2, 13200, EnterableTime.ALL_DAY), FOURDAY_FULL_PASS_TYPE(4,
-            22400, EnterableTime.ALL_DAY), TWODAY_NIGHT_PASS_TYPE(2, 7400, EnterableTime.NIGHT_ONLY);
+    ONEDAY_FULL_PASS_TYPE(1, 7400, EnterableTime.ALL_DAY),
+    TWODAY_FULL_PASS_TYPE(2, 13200, EnterableTime.ALL_DAY),
+    FOURDAY_FULL_PASS_TYPE(4, 22400, EnterableTime.ALL_DAY),
+    TWODAY_NIGHT_PASS_TYPE(2, 7400, EnterableTime.NIGHT_ONLY),
+    YUTAI_ONEDAY_FULL_PASS_TYPE(1, 5000, EnterableTime.ALL_DAY);
+    // TODO jflute 優待の都県が値段だけならenumで定義するだけでいい気がしました≥
 
     private final int initialDays;
     private final int price;
